@@ -5,9 +5,11 @@
 We left last week with a defined set of states, actions, transition probabilities, and a big question of how these become an MDP, Markov Decision Process. It turns out, the math isn't that complicated! It simply takes reawakening long-asleep memories of how to express systems of equations in matrix form and what dot products represent.
 
 ### Building an MDP
-Value function - Matt
 
-Policy Iteration
+#### Value function - Matt
+
+#### Policy Iteration
+Having calculated the value of rewards you would collect by reaching any given state and following this initial policy, how do we know that we have the optimal policy? Let's take an arbitrary state **_s_**. Remember that the value at **_s_** is the sum of the reward at **_s_** and the weighted sum of the values gained in the long term by transitioning to all other states, based on the policy and the probability of transitioning from **_s_** to the other states. Now, is the action to be taken at **_s_** the most optimal? What if we switched the action for one iteration? The idea of a greedy improvement algorithm is very helpful here. For each state **_s_**, we calculate the value we would gain by substituting action **_a1_**, **_a2_**, **_a3_**,... for the action given by our current policy. Out of the resulting values, we choose the new action to be the one that gives the greatest value (mmm, maximum greed). Cycling through each state, we get a new policy which we then use to calculate a new value function, which we use to improve the policy. When do we know we have the optimal policy? If the actions giving the greatest value are not changing from the previous policy, we reach a point where we cannot improve anymore!
 
 ### KD Trees and efficiency - Matt
 
