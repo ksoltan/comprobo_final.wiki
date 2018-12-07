@@ -1,5 +1,4 @@
 ## Project Blog Post #1: Nov. 30
-### SLAM
 ### Mapping
 Our first goal in the project is to gain a deeper understanding of Simultaneous Localization And Mapping (SLAM) Algorithms, modify the code to better interface with the planning portion of our project, and if time permits, attempt to gradually build our own implementation of a SLAM Algorithm.  
 
