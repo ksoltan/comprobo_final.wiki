@@ -1,5 +1,10 @@
 ## Project Blog Post #2: Dec. 7
 ## Mapping
+Coming out of last week with a strong understanding and implementation of GMapping, this week we began our second iteration, where we are attempting to recreate and implement parts of GMapping. We initially looked at the two main components of SLAM, localization and mapping, to determine which part we should dive deeper into for this iteration. We decided to dive into mapping for a few reasons, which we'll get into later.
+
+### Localization
+Localization is a hard problem to begin with; we've even spent weeks of this class attempting to implement one on a known map. This problem becomes exponentially more challenging when combined with an unknown and probabilistic map as we're attempting to do. Our research in the previous week has shown that GMapping uses a Roa-Blackwellized Particle Filter. In a Roa-Blackwellized Particle Filter, each particle stores its own probabilistic map which is updated every time it receives new sensor readings according to the likelihood and probable accuracy of that sensor reading.
+
 
 ## Planning
 We left last week with a defined set of states, actions, transition probabilities, and a big question of how these become an MDP, Markov Decision Process. It turns out, the math isn't that complicated! It simply takes reawakening long-asleep memories of how to express systems of equations in matrix form and what dot products represent.
