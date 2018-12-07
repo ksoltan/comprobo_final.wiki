@@ -6,12 +6,36 @@ We left last week with a defined set of states, actions, transition probabilitie
 
 ### Building an MDP
 
-#### Value function - Matt
+#### Value function
+First of all, a _policy_ is a mapping from states to actions. In other words, it tells the robot what action to do for every state. A policy can be evaluated by summing the rewards associated with every state hit by the robot until it reaches the goal. We call this the value function for a given policy. An optimal policy should tell the robot what action will maximize the total reward. In our case, we set the goal reward to 10, and the reward for any other state to -1. This motivates the robot to spend as little time in non-goal states as possible, effectively optimizing the path length. In this algorithm, we start with a random policy, which we will iterate on.
+The value function at a state (V_pi(S)) can be computed recursively with:
+
+V_pi(S) = Reward at S + gamma * sum over transition states S' (probability of transition * V_pi(S'))
+
+Where gamma is a number between 0 and 1 that weighs down future states (to encode uncertainty)
+We can also do this in vector form with:
+
+Value_function_vector = rewards_vector + gamma * transition_matrix * value_function_vector
+           V_pi       =       R        + gamma *         P_pi      *           V_pi
+
+Where P_pi = [
+              [transition from S1 to S1 with action pi(S1), ..., transition from S1 to Sn with action pi(S1)],
+              [transition from S2 to S1 with action pi(S2), ..., transition from S2 to Sn with action pi(S1)],
+                ...
+              [transition from Sn to S1 with action pi(Sn), ..., transition from Sn to Sn with action pi(Sn)]
+             ]
+
+Wielding the power of **linear algebra**, we can solve this by rearranging the equation as such:
+
+V_pi = (I - gamma * P_pi)^-1 * R
+
+Where I is the identity matrix of the size that works. And that's it! Since this is just a matrix operation, numpy can do that pretty quickly.
 
 #### Policy Iteration
 Having calculated the value of rewards you would collect by reaching any given state and following this initial policy, how do we know that we have the optimal policy? Let's take an arbitrary state **_s_**. Remember that the value at **_s_** is the sum of the reward at **_s_** and the weighted sum of the values gained in the long term by transitioning to all other states, based on the policy and the probability of transitioning from **_s_** to the other states. Now, is the action to be taken at **_s_** the most optimal? What if we switched the action for one iteration? The idea of a greedy improvement algorithm is very helpful here. For each state **_s_**, we calculate the value we would gain by substituting action **_a1_**, **_a2_**, **_a3_**,... for the action given by our current policy. Out of the resulting values, we choose the new action to be the one that gives the greatest value (mmm, maximum greed). Cycling through each state, we get a new policy which we then use to calculate a new value function, which we use to improve the policy. When do we know we have the optimal policy? If the actions giving the greatest value are not changing from the previous policy, we reach a point where we cannot improve anymore!
 
-### KD Trees and efficiency - Matt
+### KD Trees and efficiency
+When building the roadmap, we very quickly ran into a problem. Simply looping through every state to find the nearest neighbor takes a lot of time. O(n^2) kind of time. So when we ran the markov model generator with a sufficient number of nodes, it took entirely too long. Luckily, there are data structures for this exact problem! In one dimension, a fan favorite is the binary tree with a very attractive log(n) search time. The same general principle behind a binary tree can be applied in more dimensions using what's called a K-Dimensional Tree (or k-d tree for short). An average query is O(log(n)), which is pretty sweet. However, kd-trees partition the space based on euclidian distance. This doesn't work if one of the dimensions of each state is the robot's orientation because euclidian distance doesn't do well with wraparound. We are using sklearn's implementation of the kd tree, which does the heavy lifting in C. So if we give it our own distance metric, the kd tree needs to constantly jump out of C to call the python distance function, significantly slowing things down. Our solution was to find a few nearest neighbors with the kd tree, ignoring orientation. Then, search for the closest orientation match linearly from that smaller sample. This is still taking way too much time, so we'll have to keep squeezing efficiency out of this. 
 
 ### Comparing a Homebrew MDP Implementation and mdptoolbox
 Now that we understood how our transition matrix became a policy, we decided to write our own implementation and compare it to Python's [mdptoolbox](https://pymdptoolbox.readthedocs.io/en/latest/api/mdptoolbox.html). We had seen this package earlier, but before understanding what the states, actions, and transitions represented and what format they were expected in, it was not very clear how to start using it. It turns out, mdptoolbox simply requires a transition matrix, with a size of (num_actions, num_states, num_states), a reward vector, and a discount factor (representing how much weight to give rewards farther out into the future). In our own implementation, we tried to transcribe the infinite horizon linear programming approach we discussed above. The resulting policies, where a red state should turn left, green should go forwards, magenta should turn right, and the green sphere the goal state, were as follows:
