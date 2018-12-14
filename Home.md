@@ -2,4 +2,4 @@ Our final project for Computational Robotics consisted of developing SLAM and pl
 
 Our general approach was to use built-in packages and to incrementally fill in the functionality ourselves. In the end, the SLAM portion of the project focused on stitching maps together, while the planning focused on optimizing a Markov Decision Process (MDP) based on [this paper](http://goldberg.berkeley.edu/pubs/rss-Alterovitz2007_RSS.pdf). Because the paths of exploration diverged from the original goal, we did not integrate them and focused on each part separately.
 
-Please see the blog posts for a detailed description of the development process and our results.
+Please see the blog posts #1-2 for a detailed description of the development process and blog posts #3 for our results.
