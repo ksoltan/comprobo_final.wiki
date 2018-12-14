@@ -1,3 +1,25 @@
+
+# SLAM
+## Function
+The main goal of our project was to do a deep dive in SLAM, and then integrate it with our fellow mapping team.  We spent time figuring out how the Rao-Blackwellized particle filter, the algorithm behind the most popular SLAM implementation gmapping, worked.  Next we did a brief study on mapping, and decided to pursue that further for our final project. 
+
+We based our mapper on gmapping's own mapper by looking at the source code and figuring out the various data types they use, as well as how to use said data types.  Our implementation is based on an occupancy grid, where each pixel has a value representing whether the space is empty, a wall, or unknown.  Each scan will fill the occupancy grid until it hits a wall.  The scan will register that point as a wall, all previous distances as empty, and all future distances at that point remain unknown.
+
+The next major accomplishment is stitching together the map from a new scan with the existing one.  To do this, the robot position is compared to the origin to determine how much the new scan is translated compared to the original map.  Next, the map is expanded if need be to accommodate the new scan.  The scan is then copied over to the main map, and goes through a priority value check for the overlapping cells, with walls having the highest priority (they will overwrite everything), and unknown space having the lowest (they will be overwritten if anything else exists in the equivalent cell of either map.  
+
+At this point, we can add some headers to the occupancy grid and pass it off as a ROS node compatible occupancy grid to the other team, but we also can save the maps as a png instead (compared to the pgm file from gmapping.)  Tuning is required due to the difference in timing between the odom update and the map drawing, which leads to shifted walls at times.  
+
+## Architecture
+Our dive into mapping consists of a single Python file, Slam.py.  Slam.py consists of two classes, the custom Map_ class, and then Slammer class.  
+
+The Slammer class is simply the run-time manager that acts as an intermediary for ROS by setting its self variables to ROS callback function as well as run the get_map_scan function.  
+
+Meanwhile, the Map class not only stores the occupancy grid data, but also contains multiple functions to modify itself, such as the bound_check() function to increase the size of the map, and the Stitch function to check whether or not the new scan is within bounds, expand the map as necessary, and then copy in the occupancy grid data.  It also contains the function showMap(), which brings up a window with the current map, and saves an image of the map.  
+
+Interestingly, the occupancy grid portion of a map is instantiated outside of the class through the method, create_Empty_Map(), which will create a m x n array list and fill it all with Unknown spaces. 
+
+The other major non-class method is map_from_scan().  This function takes in the laser scan and iterates through each degree to see how far the scan goes.  Scans shorter than the max value are designated empty space up to said value, which is designated wall.  And other space beyond that is designated as unknown space.  
+
 # Planning
 We left off last week having a nearly completed implementation, with the exception of a dark cloud of gremlin-infestation and an urgent need to increase efficiency. In this, our final post, we solve all of these problems and even develop an MDP solver that performs faster than python's mdp toolbox!
 
@@ -27,24 +49,3 @@ The first couple of changes we made regarded iteration and array indexing. We re
 Next, we decided to try to use sparse matrices...
 
 Realized it was a homogenous system, we could use the solve function... Used the determinant to check, but markov systems should not allow this to happen. As soon as we took out the call to det, life was so much better!
-
-# SLAM
-## Function
-The main goal of our project was to do a deep dive in SLAM, and then integrate it with our fellow mapping team.  We spent time figuring out how the Rao-Blackwellized particle filter, the algorithm behind the most popular SLAM implementation gmapping, worked.  Next we did a brief study on mapping, and decided to pursue that further for our final project. 
-
-We based our mapper on gmapping's own mapper by looking at the source code and figuring out the various data types they use, as well as how to use said data types.  Our implementation is based on an occupancy grid, where each pixel has a value representing whether the space is empty, a wall, or unknown.  Each scan will fill the occupancy grid until it hits a wall.  The scan will register that point as a wall, all previous distances as empty, and all future distances at that point remain unknown.
-
-The next major accomplishment is stitching together the map from a new scan with the existing one.  To do this, the robot position is compared to the origin to determine how much the new scan is translated compared to the original map.  Next, the map is expanded if need be to accommodate the new scan.  The scan is then copied over to the main map, and goes through a priority value check for the overlapping cells, with walls having the highest priority (they will overwrite everything), and unknown space having the lowest (they will be overwritten if anything else exists in the equivalent cell of either map.  
-
-At this point, we can add some headers to the occupancy grid and pass it off as a ROS node compatible occupancy grid to the other team, but we also can save the maps as a png instead (compared to the pgm file from gmapping.)  Tuning is required due to the difference in timing between the odom update and the map drawing, which leads to shifted walls at times.  
-
-## Architecture
-Our dive into mapping consists of a single Python file, Slam.py.  Slam.py consists of two classes, the custom Map_ class, and then Slammer class.  
-
-The Slammer class is simply the run-time manager that acts as an intermediary for ROS by setting its self variables to ROS callback function as well as run the get_map_scan function.  
-
-Meanwhile, the Map class not only stores the occupancy grid data, but also contains multiple functions to modify itself, such as the bound_check() function to increase the size of the map, and the Stitch function to check whether or not the new scan is within bounds, expand the map as necessary, and then copy in the occupancy grid data.  It also contains the function showMap(), which brings up a window with the current map, and saves an image of the map.  
-
-Interestingly, the occupancy grid portion of a map is instantiated outside of the class through the method, create_Empty_Map(), which will create a m x n array list and fill it all with Unknown spaces. 
-
-The other major non-class method is map_from_scan().  This function takes in the laser scan and iterates through each degree to see how far the scan goes.  Scans shorter than the max value are designated empty space up to said value, which is designated wall.  And other space beyond that is designated as unknown space.  
