@@ -21,6 +21,11 @@ Interestingly, the occupancy grid portion of a map is instantiated outside of th
 The other major non-class method is map_from_scan().  This function takes in the laser scan and iterates through each degree to see how far the scan goes.  Scans shorter than the max value are designated empty space up to said value, which is designated wall.  And other space beyond that is designated as unknown space.
 
 ## Results
+In testing and iterating on our algorithm, one of the most troubling issues remained the uncertainty of the robot's laser scan data, and how little we could actually trust it. To best show this issue, we placed the robot in a box and took a single laser scan.
+
+Single laser scan in a box
+![](https://github.com/ksoltan/comprobo_final/blob/master/Scans/box.png)
+
 Exploring the AC109 Entrance
 ![](https://github.com/ksoltan/comprobo_final/blob/master/Scans/ac109entrygif.gif)
 
