@@ -21,7 +21,7 @@ Interestingly, the occupancy grid portion of a map is instantiated outside of th
 The other major non-class method is map_from_scan().  This function takes in the laser scan and iterates through each degree to see how far the scan goes.  Scans shorter than the max value are designated empty space up to said value, which is designated wall.  And other space beyond that is designated as unknown space.
 
 ## Results
-![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/our_mdp_5000_states_farthest_from_goal.gif)
+![](https://github.com/ksoltan/comprobo_final/blob/master/Scans/ac109entrygif.gif)
 
 # Planning
 We left off last week having a nearly completed implementation, with the exception of a dark cloud of gremlin-infestation and an urgent need to increase efficiency. In this, our final post, we solve all of these problems and even develop an MDP solver that performs faster than python's mdp toolbox!
