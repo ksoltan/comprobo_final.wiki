@@ -75,7 +75,19 @@ The first couple of changes we made regarded iteration and array indexing. We re
 
 Next, we decided to try to use sparse matrices...
 
+50,000 States             |  Profile
+:-------------------------:|:-------------------------:
+Using Determinant | [![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdp_5000_determinant.png)](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdp_5000_determinant.png)
+MDPToolbox | [![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdp_5000_no_determinant.png)](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdp_5000_no_determinant.png)
+
+
 Realized it was a homogenous system, we could use the solve function... Used the determinant to check, but markov systems should not allow this to happen. As soon as we took out the call to det, life was so much better!
+
+10,000 States             |  Profile
+:-------------------------:|:-------------------------:
+Our implementation | [![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdp_10000.png)](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdp_10000.png)
+MDPToolbox | [![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdptoolbox_10000.png)](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdptoolbox_10000.png)
+
 
 ## Future Work
 With a fairly optimized algorithm, we implemented the policy execution on a Neato, using the odometry as a positional estimate and initializing the odom->map transform by using the 2D pose estimate tool. The Neato only queried the policy for a new action if it detected that it had completed the action by turning or driving the given amount of radians or meters. In the simulation below, the robot's blue pose is updated only when it changes state in this way; the robot itself continues to execute the actions until it reaches an appropriate distance from its goal state.
