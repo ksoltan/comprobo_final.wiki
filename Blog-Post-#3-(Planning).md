@@ -39,7 +39,7 @@ Lastly, we compared our algorithm to mdptoolbox's. Our target goal was to have a
 Our implementation | [![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdp_10000.png)](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdp_10000.png)
 MDPToolbox | [![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdptoolbox_10000.png)](https://github.com/ksoltan/comprobo_final/blob/master/imgs/mdptoolbox_10000.png)
 
-## Future Work
+## Robot Implementation
 With a fairly optimized algorithm, we implemented the policy execution on a Neato, using the odometry as a positional estimate and initializing the odom->map transform by using the 2D pose estimate tool. The Neato only queried the policy for a new action if it detected that it had completed the action by turning or driving the given amount of radians or meters. In the simulation below, the robot's blue pose is updated only when it changes state in this way; the robot itself continues to execute the actions until it reaches an appropriate distance from its goal state.
 
 ![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/neato_mdp_box_execute.gif)
