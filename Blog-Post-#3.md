@@ -1,13 +1,13 @@
 
 # SLAM
-## Function
-The main goal of our project was to do a deep dive in SLAM, and then integrate it with our fellow mapping team.  We spent time figuring out how the Rao-Blackwellized particle filter, the algorithm behind the most popular SLAM implementation gmapping, worked.  Next we did a brief study on mapping, and decided to pursue that further for our final project. 
+## Functionality
+The main goal of our part of the project was to do a deep dive in SLAM, then attempt to implement parts of it.  We spent time figuring out how the Rao-Blackwellized particle filter, the algorithm behind the most popular SLAM implementation: GMapping, worked.  Next we began dissecting GMapping and implementing parts of it in stages. 
 
-We based our mapper on gmapping's own mapper by looking at the source code and figuring out the various data types they use, as well as how to use said data types.  Our implementation is based on an occupancy grid, where each pixel has a value representing whether the space is empty, a wall, or unknown.  Each scan will fill the occupancy grid until it hits a wall.  The scan will register that point as a wall, all previous distances as empty, and all future distances at that point remain unknown.
+We based our final mapper on GMapping's own mapper by looking at the source code and figuring out the various data structures they use, as well as how to use said data structures. Our implementation is based on an occupancy grid, where each pixel has a value representing whether the space is empty, a wall, or unknown. Using trigonometry, each angle of laser scan data maps to a line in the occupancy grid. We fill the occupancy grid along this line with 'empty' cells until we reach a wall, or the maximum distance where we trust the laser scan data. The scan will register that ending point as a wall, all previous cells along the line as empty, and all future cells along that line as unknown.
 
-The next major accomplishment is stitching together the map from a new scan with the existing one.  To do this, the robot position is compared to the origin to determine how much the new scan is translated compared to the original map.  Next, the map is expanded if need be to accommodate the new scan.  The scan is then copied over to the main map, and goes through a priority value check for the overlapping cells, with walls having the highest priority (they will overwrite everything), and unknown space having the lowest (they will be overwritten if anything else exists in the equivalent cell of either map.  
+The next major part we implemented after building the initial map is stitching together the existing map and maps formed from new laser scan data. To do this, the robot position is compared to the origin to determine how much the new scan is translated compared to the original map. Next, if need be, the existing map is expanded to accommodate the new scan. The new scan is then transcribed over to the original map, and goes through a priority value check for the overlapping cells. As opposed to a probabilistic algorithm, which would have come with our next iteration, we utilized a conservative priority algorithm so that our map would be as safe as possible for our planning team. Within this priority algorithm, walls have the highest priority, meaning when stitching two maps together walls will overwrite any conflicting data. Unknown cells have the lowest priority, meaning they will be overwritten by everything in the event of a collision. We only added one other classification of cells: empty (safe to traverse). Theoretically we could have added an arbitrary number of other cell classifications, but we did not find any that we deemed especially valuable.
 
-At this point, we can add some headers to the occupancy grid and pass it off as a ROS node compatible occupancy grid to the other team, but we also can save the maps as a png instead (compared to the pgm file from gmapping.)  Tuning is required due to the difference in timing between the odom update and the map drawing, which leads to shifted walls at times.  
+At this point, we added some headers to the occupancy grid and were able to pass it off as a ROS node compatible occupancy grid on a map server to the planning team. We also found it valuable to save the maps as a png file instead (as opposed to the pgm file from GMapping) for easier real time viewing on our end.
 
 ## Architecture
 Our dive into mapping consists of a single Python file, Slam.py.  Slam.py consists of two classes, the custom Map_ class, and then Slammer class.  
@@ -20,11 +20,15 @@ Interestingly, the occupancy grid portion of a map is instantiated outside of th
 
 The other major non-class method is map_from_scan().  This function takes in the laser scan and iterates through each degree to see how far the scan goes.  Scans shorter than the max value are designated empty space up to said value, which is designated wall.  And other space beyond that is designated as unknown space.
 
-## Results
-In testing and iterating on our algorithm, one of the most troubling issues remained the uncertainty of the robot's laser scan data, and how little we could actually trust it. To best show this issue, we placed the robot in a box and took a single laser scan.
+## Iteration and Results
+In testing and iterating on our algorithm, one of the most troubling issues remained the uncertainty of the robot's laser scan data, and how little we could actually trust it. To best show this issue, we placed the robot in a box and took a single laser scan at a high resolution.
 
 Single laser scan in a box
 ![](https://github.com/ksoltan/comprobo_final/blob/master/Scans/box.png)
+
+As this image makes apparent, the laser scan misses a significant portion of the walls around it. The worst part about this issue is how consistent it is as well. Leaving the robot in the same place and continuing to take data does not change the position of, nor fix, the missed wall scans. The only way to correct for this is by taking new data at a new pose, either by translating, rotating, or both, and attempting to stitch together the two maps created at these two locations.
+
+Keeping this issue in mind, we had another major decision to make: the resolution we would take data at and store. The higher resolution map we 
 
 Exploring the AC109 Entrance
 ![](https://github.com/ksoltan/comprobo_final/blob/master/Scans/ac109entrygif.gif)
