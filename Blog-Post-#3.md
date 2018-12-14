@@ -28,8 +28,8 @@ Next, we decided to try to use sparse matrices...
 
 Realized it was a homogenous system, we could use the solve function... Used the determinant to check, but markov systems should not allow this to happen. As soon as we took out the call to det, life was so much better!
 
-#SLAM
-##Function
+# SLAM
+## Function
 The main goal of our project was to do a deep dive in SLAM, and then integrate it with our fellow mapping team.  We spent time figuring out how the Rao-Blackwellized particle filter, the algorithm behind the most popular SLAM implementation gmapping, worked.  Next we did a brief study on mapping, and decided to pursue that further for our final project. 
 
 We based our mapper on gmapping's own mapper by looking at the source code and figuring out the various data types they use, as well as how to use said data types.  Our implementation is based on an occupancy grid, where each pixel has a value representing whether the space is empty, a wall, or unknown.  Each scan will fill the occupancy grid until it hits a wall.  The scan will register that point as a wall, all previous distances as empty, and all future distances at that point remain unknown.
@@ -38,7 +38,7 @@ The next major accomplishment is stitching together the map from a new scan with
 
 At this point, we can add some headers to the occupancy grid and pass it off as a ROS node compatible occupancy grid to the other team, but we also can save the maps as a png instead (compared to the pgm file from gmapping.)  Tuning is required due to the difference in timing between the odom update and the map drawing, which leads to shifted walls at times.  
 
-##Architecture
+## Architecture
 Our dive into mapping consists of a single Python file, Slam.py.  Slam.py consists of two classes, the custom Map_ class, and then Slammer class.  
 
 The Slammer class is simply the run-time manager that acts as an intermediary for ROS by setting its self variables to ROS callback function as well as run the get_map_scan function.  
