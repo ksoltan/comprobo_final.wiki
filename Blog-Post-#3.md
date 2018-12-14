@@ -66,6 +66,7 @@ A useful simplification we made was generating states in a grid pattern rather t
 
 ## Efficiency
 ### Roadmap
+With a few tweaks and ignoring the provenance state when calculating transitions, sitting pretty at 40 seconds for 10,000 nodes. Certainly not real time, but enough to make the algorithm viable. From profiling, it seems like the improvement was not so much from querying a smaller kd-tree (which makes sense as an log(n) operation), but simply from making significantly fewer queries. We kept the orientation of the states sorted, allowing us to then find the best position/orientation combination with a binary search. If we were to make this a real time algorithm, we would want to look into ways of keeping most of the roadmap when the map updates, and only update the states and transitions where change occurs. 
 
 ### MDP
 To be an effective planning algorithm, the policy iteration cannot take more time that it takes to build all of the possible transitions. We started with building 5,000 states in 17 minutes.
