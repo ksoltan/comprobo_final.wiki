@@ -76,3 +76,10 @@ The first couple of changes we made regarded iteration and array indexing. We re
 Next, we decided to try to use sparse matrices...
 
 Realized it was a homogenous system, we could use the solve function... Used the determinant to check, but markov systems should not allow this to happen. As soon as we took out the call to det, life was so much better!
+
+## Future Work
+With a fairly optimized algorithm, we implemented the policy execution on a Neato, using the odometry as a positional estimate and initializing the odom->map transform by using the 2D pose estimate tool. The Neato only queried the policy for a new action if it detected that it had completed the action by turning or driving the given amount of radians or meters. In the simulation below, the robot's blue pose is updated only when it changes state in this way; the robot itself continues to execute the actions until it reaches an appropriate distance from its goal state.
+
+![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/neato_mdp_combined.gif)
+
+The map we got was reflected from the real entryway, and the Neato's odometry did not do a very good job approximating its travel distance. For a more robust robot implementation, we would need to improve our model for motion uncertainty in the planner or potentially tune the actions to distances that are more accurately detected by a positioning system. Additionally, integrating more sensors, overhead AR tag localization, or using the SLAM algorithm's localization output would output better results.
