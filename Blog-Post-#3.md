@@ -82,4 +82,8 @@ With a fairly optimized algorithm, we implemented the policy execution on a Neat
 
 ![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/neato_mdp_combined.gif)
 
+The robot successfully executes the policy, matching what the simulation expects it to do. However, running the robot with a map of a specific area shows that there is much improvement on the localization and motion modeling side to do:
+
+![](https://github.com/ksoltan/comprobo_final/blob/master/imgs/neato_mdp_combined.gif)
+
 The map we got was reflected from the real entryway, and the Neato's odometry did not do a very good job approximating its travel distance. For a more robust robot implementation, we would need to improve our model for motion uncertainty in the planner or potentially tune the actions to distances that are more accurately detected by a positioning system. Additionally, integrating more sensors, overhead AR tag localization, or using the SLAM algorithm's localization output would output better results.
