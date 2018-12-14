@@ -26,17 +26,24 @@ The typical process of creating a map and implementing that new map data into ou
 ## Iteration and Results
 In testing and iterating on our algorithm, one of the most troubling issues remained the uncertainty of the robot's laser scan data, and how little we could actually trust it. To best show this issue, we placed the robot in a box and took a single laser scan at a high resolution.
 
-Single laser scan in a box
+**Single laser scan in a box**
 ![](https://github.com/ksoltan/comprobo_final/blob/master/Scans/box.png)
 
 As this image makes apparent, the laser scan misses a significant portion of the walls around it. The worst part about this issue is how consistent it is as well. Leaving the robot in the same place and continuing to take data does not change the position of, nor fix, the missed wall scans. The only way to correct for this is by taking new data at a new pose, either by translating, rotating, or both, and attempting to stitch together the two maps created at these two locations.
 
-Keeping this issue in mind, we had another major decision to make: the resolution we would take data at and store. The higher resolution map we 
+Keeping this issue in mind, we had another major decision to make: the resolution we would take data at and store. The higher resolution map we created, the better, higher fidelity data we would have and the fewer errors we'd have to correct for in the future. However, high resolution data comes with many issues. The main fault with high resolution data was computational complexity. We often ran into issues where we could not process the laser scan data and create a map fast enough, such that we were looking for new data before we had finished working through our previous data. Through trial and error, we discovered what we believe to be a good middle ground, where each cell in the occupancy grid represents 1/400th of a square meter. The above map of the robot in the box was taken such that each cell in that occupancy grid represented 1/10000th of a square meter. The below map is a good example of a very low resolution map.
 
-Exploring the AC109 Entrance
+**Each cell represents 1/100th of a square meter**
+![](https://github.com/ksoltan/comprobo_final/blob/master/Scans/lowres.png)
+
+In this example of low resolution data, we were pleasantly surprised by the quality of the data. The environment we placed the robot in was relatively complex, but the walls are very apparent and relatively accurate. The issue with low resolution data like this was that a lot of data was lost in its creation. For example, here hundreds of laser scan data points overlapped because of the low resolution. Each cell is either safe to traverse, or it is not. A cell cannot be partially safe to traverse as we must assume that the entire cell is unsafe to traverse because we do not have the data resolution to determine which parts of the cell we can and cannot travel into. Any data about which parts of these cells are safe and which aren't is completely lost here.
+
+Below are some examples of mappings we created at our final resolution. They give a significant amount of information and are overall very accurate.
+
+**Exploring the AC109 Entrance**
 ![](https://github.com/ksoltan/comprobo_final/blob/master/Scans/ac109entrygif.gif)
 
-Exploring the Machine Shop Entrance
+**Exploring the Machine Shop Entrance**
 ![](https://github.com/ksoltan/comprobo_final/blob/master/Scans/machineshopentrygif.gif)
 
 # Planning
